@@ -26,7 +26,9 @@ namespace GerenciadorDeTarefasAPI.Data
             var Sobrenome = config["Admin:Sobrenome"];
             int.TryParse(config["Admin:Idade"] ?? "0", out var idade);
 
-            if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Senha) || string.IsNullOrWhiteSpace(Nome) || string.IsNullOrWhiteSpace(Sobrenome))
+            if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Email) 
+                || string.IsNullOrWhiteSpace(Senha) || string.IsNullOrWhiteSpace(Nome) 
+                || string.IsNullOrWhiteSpace(Sobrenome))
                 return;
 
             var userManager = serviceProvider.GetRequiredService<UserManager<UsuarioEntity>>();

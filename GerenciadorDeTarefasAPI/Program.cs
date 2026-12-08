@@ -1,5 +1,6 @@
 using GerenciadorDeTarefasAPI.Data;
 using GerenciadorDeTarefasAPI.Entity;
+using GerenciadorDeTarefasAPI.Services.Usuario;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+
 builder.Services.AddIdentityCore<UsuarioEntity>(options =>
 {
     //Configuração de Senha
@@ -29,6 +32,9 @@ builder.Services.AddIdentityCore<UsuarioEntity>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequiredLength = 8;
     options.Password.RequiredUniqueChars = 4;
+
+    options.User.RequireUniqueEmail = true;
+
 
 }).AddRoles<IdentityRole<Guid>>()
 .AddEntityFrameworkStores<AppDbContext>()
