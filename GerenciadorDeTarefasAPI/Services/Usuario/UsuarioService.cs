@@ -10,11 +10,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
     {
         private readonly UserManager<UsuarioEntity> _userManager;
         private readonly AppDbContext _context;
+        private readonly ILogger _logger;
 
-        public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context)
+        public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context, ILogger logger)
         {
             _userManager = userManager;
             _context = context;
+            _logger = logger;
         }
         public async Task<ResponseEntity<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto)
         {
@@ -58,6 +60,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Erro ao cadastrar usuário");
                 response.Message = ex.Message;
                 response.Status = false;
                 return response;

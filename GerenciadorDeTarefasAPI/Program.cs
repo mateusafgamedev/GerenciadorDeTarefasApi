@@ -3,6 +3,7 @@ using GerenciadorDeTarefasAPI.Entity;
 using GerenciadorDeTarefasAPI.Services.Usuario;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -57,7 +58,22 @@ builder.Services
     });
 
 builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var erros = context.ModelState
+            .Where(e => e.Value?.Errors.Count > 0)
+            .ToDictionary(e => e.Key, e => e.Value!.Errors.First().ErrorMessage);
+
+            return new BadRequestObjectResult(new {
+                status = false,
+                message = "Verifique os campos informados.",
+                errors = erros
+            });
+        };
+    });
 
 var app = builder.Build();
 
