@@ -22,5 +22,13 @@ namespace GerenciadorDeTarefasAPI.Controllers
             if(!result.Status) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpGet("ListarUsuarios")]
+        public async Task<IActionResult> ListarUsuarios()
+        {
+            var result = await _usuarioService.ListarUsuarios();
+            if(!result.Status) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

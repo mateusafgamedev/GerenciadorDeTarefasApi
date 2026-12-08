@@ -2,16 +2,19 @@
 using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace GerenciadorDeTarefasAPI.Services.Usuario
 {
     public class UsuarioService : IUsuarioService
     {
         private readonly UserManager<UsuarioEntity> _userManager;
+        private readonly AppDbContext _context;
 
-        public UsuarioService(UserManager<UsuarioEntity> userManager)
+        public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context)
         {
             _userManager = userManager;
+            _context = context;
         }
         public async Task<ResponseEntity<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto)
         {
@@ -54,6 +57,43 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
             }
             catch (Exception ex)
+            {
+                response.Message = ex.Message;
+                response.Status = false;
+                return response;
+            }
+        }
+
+        public async Task<ResponseEntity<List<ListarUsuariosDto>>> ListarUsuarios()
+        {
+            ResponseEntity<List<ListarUsuariosDto>> response = new ResponseEntity<List<ListarUsuariosDto>>();
+            try
+            {
+
+                var usuarios = await (
+                        from u in _context.Users
+                        join ur in _context.UserRoles on u.Id equals ur.UserId
+                        join r in _context.Roles on ur.RoleId equals r.Id
+                        orderby u.UserName
+                        select new ListarUsuariosDto
+                        {
+                            Id = u.Id,
+                            Nome = u.Nome,
+                            Sobrenome = u.Sobrenome,
+                            Role = r.Name,
+                            Idade = u.Idade,
+                            PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
+                            PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
+                            UserName = u.UserName,
+                            Email = u.Email,
+                            DataDeCadastro = u.DataDeCadastro
+                        }).ToListAsync();
+
+                response.Data = usuarios;
+                response.Status = true;
+                return response;
+
+            } catch (Exception ex)
             {
                 response.Message = ex.Message;
                 response.Status = false;
