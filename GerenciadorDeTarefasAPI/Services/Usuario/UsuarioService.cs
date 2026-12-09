@@ -3,6 +3,7 @@ using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Net.NetworkInformation;
 
 namespace GerenciadorDeTarefasAPI.Services.Usuario
 {
@@ -10,9 +11,9 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
     {
         private readonly UserManager<UsuarioEntity> _userManager;
         private readonly AppDbContext _context;
-        private readonly ILogger _logger;
+        private readonly ILogger<UsuarioService> _logger;
 
-        public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context, ILogger logger)
+        public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context, ILogger<UsuarioService> logger)
         {
             _userManager = userManager;
             _context = context;
@@ -40,7 +41,10 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 if (!result.Succeeded)
                 {
                     response.Status = false;
-                    response.Message = string.Join(", ", result.Errors.Select(e => e.Description));
+                    response.Message = "Verifique os campos informados.";
+                    response.Erros = result.Errors
+                        .GroupBy(e => MensagemDeErro(e.Code))
+                        .ToDictionary(g => g.Key, g => g.First().Description);
                     return response;
                 }
 
@@ -103,5 +107,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 return response;
             }
         }
+
+        private static string MensagemDeErro(string code) => code switch
+        {
+            "DuplicateEmail" or "InvalidEmail" => "Email",
+            "DuplicateUserName" => "Username",
+            _ when code.StartsWith("Password") => "Senha",
+            _ => "Geral"
+        };
     }
 }

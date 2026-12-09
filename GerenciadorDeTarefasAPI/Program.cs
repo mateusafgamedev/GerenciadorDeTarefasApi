@@ -1,5 +1,6 @@
 using GerenciadorDeTarefasAPI.Data;
 using GerenciadorDeTarefasAPI.Entity;
+using GerenciadorDeTarefasAPI.Errors;
 using GerenciadorDeTarefasAPI.Services.Usuario;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -40,7 +41,8 @@ builder.Services.AddIdentityCore<UsuarioEntity>(options =>
 }).AddRoles<IdentityRole<Guid>>()
 .AddEntityFrameworkStores<AppDbContext>()
 .AddSignInManager()
-.AddDefaultTokenProviders();
+.AddDefaultTokenProviders()
+.AddErrorDescriber<IdentityErrorDescriberPtBr>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -65,7 +67,7 @@ builder.Services.AddControllers()
         {
             var erros = context.ModelState
             .Where(e => e.Value?.Errors.Count > 0)
-            .ToDictionary(e => e.Key, e => e.Value!.Errors.First().ErrorMessage);
+            .ToDictionary(e => e.Key, e => e.Value!.Errors.Select(err => err.ErrorMessage).ToArray());
 
             return new BadRequestObjectResult(new {
                 status = false,
