@@ -30,5 +30,13 @@ namespace GerenciadorDeTarefasAPI.Controllers
             if(!result.Status) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpGet("BuscarUsuarioPorUsername/{username}")]
+        public async Task<IActionResult> BuscarUsuarioPorUsername(string username)
+        {
+            var result = await _usuarioService.BuscarUsuarioPorUsername(username);
+            if (!result.Status) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

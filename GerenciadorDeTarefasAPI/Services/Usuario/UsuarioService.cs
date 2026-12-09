@@ -108,6 +108,43 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
         }
 
+        public async Task<ResponseEntity<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username)
+        {
+            ResponseEntity<ListarUsuariosDto> response = new ResponseEntity<ListarUsuariosDto>();
+            try
+            {
+                var usuario = await (
+                    from u in _context.Users
+                    join ur in _context.UserRoles on u.Id equals ur.UserId
+                    join r in _context.Roles on ur.RoleId equals r.Id
+                    where u.UserName == username
+                    select new ListarUsuariosDto
+                    {
+                        Id = u.Id,
+                        Nome = u.Nome,
+                        Sobrenome = u.Sobrenome,
+                        Role = r.Name,
+                        Idade = u.Idade,
+                        PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
+                        PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
+                        UserName = u.UserName,
+                        Email = u.Email,
+                        DataDeCadastro = u.DataDeCadastro
+                    }).FirstOrDefaultAsync();
+
+                response.Data = usuario;
+                response.Status = true;
+                return response;
+
+            }
+            catch (Exception ex)
+            {
+                response.Message = ex.Message;
+                response.Status = false;
+                return response;
+            }
+        }
+
         private static string MensagemDeErro(string code) => code switch
         {
             "DuplicateEmail" or "InvalidEmail" => "Email",

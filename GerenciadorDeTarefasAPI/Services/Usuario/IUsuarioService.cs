@@ -9,5 +9,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
         Task<ResponseEntity<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
 
         Task<ResponseEntity<List<ListarUsuariosDto>>> ListarUsuarios();
+
+        Task<ResponseEntity<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
     }
 }
