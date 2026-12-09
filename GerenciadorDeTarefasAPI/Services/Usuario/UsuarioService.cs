@@ -145,6 +145,50 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
         }
 
+        public async Task<ResponseEntity<string>> DeletarUsuario(string username)
+        {
+            ResponseEntity<string> response = new ResponseEntity<string>();
+            try
+            {
+                var usuario = await _userManager.FindByNameAsync(username);
+
+                if (usuario == null)
+                {
+                    response.Status = false;
+                    response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    return response;
+                }
+
+                var roleUsuario = await _userManager.GetRolesAsync(usuario);
+                var roleResult = await _userManager.RemoveFromRolesAsync(usuario, roleUsuario);
+
+                if (!roleResult.Succeeded)
+                {
+                    response.Status = false;
+                    response.Message = "Não foi possível remover o usuário das roles.";
+                    return response;
+                }
+
+                var result = await _userManager.DeleteAsync(usuario);
+                if (!result.Succeeded)
+                {
+                    response.Status = false;
+                    response.Message = "Não foi possível deletar o usuário.";
+                    return response;
+                }
+
+                response.Status = true;
+                response.Message = "Usuário deletado com sucesso.";
+                return response;
+            }
+            catch (Exception ex)
+            {
+                response.Message = ex.Message;
+                response.Status = false;
+                return response;
+            }
+        }
+
         private static string MensagemDeErro(string code) => code switch
         {
             "DuplicateEmail" or "InvalidEmail" => "Email",
@@ -152,5 +196,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             _ when code.StartsWith("Password") => "Senha",
             _ => "Geral"
         };
+
+       
     }
 }

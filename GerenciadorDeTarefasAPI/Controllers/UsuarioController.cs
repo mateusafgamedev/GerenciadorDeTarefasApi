@@ -38,5 +38,13 @@ namespace GerenciadorDeTarefasAPI.Controllers
             if (!result.Status) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpDelete("DeletarUsuario/{username}")]
+        public async Task<IActionResult> DeletarUsuario(string username)
+        {
+            var result = await _usuarioService.DeletarUsuario(username);
+            if (!result.Status) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }
