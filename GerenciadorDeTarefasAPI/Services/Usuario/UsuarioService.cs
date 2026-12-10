@@ -189,14 +189,81 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
         }
 
-        private static string MensagemDeErro(string code) => code switch
+        public async Task<ResponseEntity<string>> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto)
+        {
+            ResponseEntity<string> response = new ResponseEntity<string>();
+            try
+            {
+                var usuario = await _userManager.FindByNameAsync(username);
+                if (usuario == null)
+                {
+                    response.Status = false;
+                    response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    return response;
+                }
+
+               
+
+                if(!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Nome)) usuario.Nome = editarDadosUsuarioDto.Nome;
+                if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Sobrenome)) usuario.Sobrenome = editarDadosUsuarioDto.Sobrenome;
+                if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Username)) usuario.UserName = editarDadosUsuarioDto.Username;
+                if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Email)) usuario.Email = editarDadosUsuarioDto.Email;
+                if (editarDadosUsuarioDto.Idade.HasValue) usuario.Idade = editarDadosUsuarioDto.Idade.Value;
+                if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue && editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
+                {
+                    usuario.PeriodoDeAtividadeInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.Value;
+                    usuario.PeriodoDeAtividadeFim = editarDadosUsuarioDto.PeriodoDeAtividadeFim.Value;
+                }
+
+                if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.NovaSenha) && string.IsNullOrWhiteSpace(editarDadosUsuarioDto.SenhaAtual))
+                {
+                    response.Status = false;
+                    response.Message = "Verifique os campos informados.";
+                    response.Erros = new() { ["SenhaAtual"] = "A senha atual é obrigatória para alterar a senha." };
+                    return response;
+                }
+
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                var result = await _userManager.UpdateAsync(usuario);
+                if (result.Succeeded && !string.IsNullOrWhiteSpace(editarDadosUsuarioDto.NovaSenha))
+                {
+                    result = await _userManager.ChangePasswordAsync(usuario, editarDadosUsuarioDto.SenhaAtual, editarDadosUsuarioDto.NovaSenha);
+                }
+
+                if (!result.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+                    response.Status = false;
+                    response.Message = "Verifique os campos informados.";
+                    response.Erros = result.Errors
+                        .GroupBy(e => MensagemDeErro(e.Code, "NovaSenha"))
+                        .ToDictionary(g => g.Key, g => g.First().Description);
+                    return response;
+
+                }
+
+                await transaction.CommitAsync();
+                response.Status = true;
+                response.Message = "Dados do usuário atualizados com sucesso.";
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ocorreu um erro ao editar os dados do usuário.");
+                response.Message = "Ocorreu um erro ao editar os dados do usuário.";
+                response.Status = false;
+                return response;
+            }
+        }
+
+        private static string MensagemDeErro(string code, string campoSenha = "Senha") => code switch
         {
             "DuplicateEmail" or "InvalidEmail" => "Email",
             "DuplicateUserName" => "Username",
+            "PasswordMismatch" => "SenhaAtual",
             _ when code.StartsWith("Password") => "Senha",
             _ => "Geral"
         };
-
-       
     }
 }

@@ -46,5 +46,13 @@ namespace GerenciadorDeTarefasAPI.Controllers
             if (!result.Status) return BadRequest(result);
             return Ok(result);
         }
+
+        [HttpPut("EditarDadosUsuario/{usuarioId}")]
+        public async Task<IActionResult> EditarDadosUsuario(string usuarioId, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto)
+        {
+            var result = await _usuarioService.EditarDadosUsuario(usuarioId, editarDadosUsuarioDto);
+            if (!result.Status) return BadRequest(result);
+            return Ok(result);
+        }
     }
 }

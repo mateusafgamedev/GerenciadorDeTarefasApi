@@ -13,5 +13,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
         Task<ResponseEntity<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
 
         Task<ResponseEntity<string>> DeletarUsuario(string username);
+
+        Task<ResponseEntity<string>> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
     }
 }

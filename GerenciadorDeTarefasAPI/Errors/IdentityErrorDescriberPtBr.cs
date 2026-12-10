@@ -22,6 +22,8 @@ namespace GerenciadorDeTarefasAPI.Errors
             new() { Code = nameof(PasswordRequiresUniqueChars), Description = $"A senha deve conter pelo menos {uniqueChars} caracteres únicos." };
         public override IdentityError PasswordTooShort(int length) =>
             new() { Code = nameof(PasswordTooShort), Description = $"A senha deve conter pelo menos {length} caracteres." };
+        public override IdentityError PasswordMismatch() =>
+            new() { Code = nameof(PasswordMismatch), Description = "Senha atual incorreta." };
 
     }
 }
