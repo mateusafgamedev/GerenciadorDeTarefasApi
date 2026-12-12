@@ -41,10 +41,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     return response;
                 }
 
+                using var transaction = await _context.Database.BeginTransactionAsync();
+
                 var result = await _userManager.CreateAsync(usuario, usuarioDto.Senha);
 
                 if (!result.Succeeded)
                 {
+                    await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Verifique os campos informados.";
                     response.Erros = result.Errors
@@ -57,11 +60,14 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
                 if (!rolesResult.Succeeded)
                 {
+                    await transaction.RollbackAsync();
                     await _userManager.DeleteAsync(usuario); 
                     response.Status = false;
                     response.Message = "Não foi possível concluir cadastro do usuario";
                     return response;
                 }
+
+                await transaction.CommitAsync();
 
                 response.Message = "Usuário cadastrado com sucesso.";
                 response.Status = true;
