@@ -1,6 +1,5 @@
 ﻿using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
-using System.Net.NetworkInformation;
 
 namespace GerenciadorDeTarefasAPI.Data
 {

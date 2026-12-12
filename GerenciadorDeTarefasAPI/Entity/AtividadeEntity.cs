@@ -1,4 +1,4 @@
-﻿using GerenciadorDeTarefasAPI.Entity.Enum;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GerenciadorDeTarefasAPI.Entity
 {
@@ -17,6 +17,7 @@ namespace GerenciadorDeTarefasAPI.Entity
         public TimeOnly? HorarioDeFinalizacao { get; set; }
         public DiasDaSemanaEnum DiasDaSemana { get; set; }
         public Guid UsuarioId { get; set; }
+        [ValidateNever]
         public UsuarioEntity Usuario { get; set; } = null!;
         public NaturezaAtividadeEnum NaturezaAtividade { get; set; }
     }

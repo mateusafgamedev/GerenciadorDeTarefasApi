@@ -1,6 +1,4 @@
-﻿using GerenciadorDeTarefasAPI.Data;
-using GerenciadorDeTarefasAPI.Entity;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 {
@@ -34,6 +32,5 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
-        public DateTime DataDeCadastro { get; set; } = DateTime.Now;
     }
 }

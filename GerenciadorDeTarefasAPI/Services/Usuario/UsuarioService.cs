@@ -3,7 +3,6 @@ using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Net.NetworkInformation;
 
 namespace GerenciadorDeTarefasAPI.Services.Usuario
 {
@@ -32,8 +31,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     Email = usuarioDto.Email,
                     UserName = usuarioDto.Username,
                     PeriodoDeAtividadeInicio = usuarioDto.PeriodoDeAtividadeInicio,
-                    PeriodoDeAtividadeFim = usuarioDto.PeriodoDeAtividadeFim,
-                    DataDeCadastro = usuarioDto.DataDeCadastro,
+                    PeriodoDeAtividadeFim = usuarioDto.PeriodoDeAtividadeFim
                 };
 
                 var result = await _userManager.CreateAsync(usuario, usuarioDto.Senha);
@@ -44,7 +42,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     response.Message = "Verifique os campos informados.";
                     response.Erros = result.Errors
                         .GroupBy(e => MensagemDeErro(e.Code))
-                        .ToDictionary(g => g.Key, g => g.First().Description);
+                        .ToDictionary(g => g.Key, g => g.Select(x => x.Description).ToList());
                     return response;
                 }
 
@@ -59,13 +57,14 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 }
 
                 response.Message = "Usuário cadastrado com sucesso.";
+                response.Status = true;
                 return response;
 
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao cadastrar usuário");
-                response.Message = ex.Message;
+                response.Message = "Ocorreu um erro ao tentar cadastrar o usuário.";
                 response.Status = false;
                 return response;
             }
@@ -102,7 +101,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
             } catch (Exception ex)
             {
-                response.Message = ex.Message;
+                _logger.LogError(ex, "Erro ao listar usuários");
+                response.Message = "Ocorreu um erro ao tentar listar os usuários.";
                 response.Status = false;
                 return response;
             }
@@ -132,6 +132,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                         DataDeCadastro = u.DataDeCadastro
                     }).FirstOrDefaultAsync();
 
+                if (usuario == null)
+                {
+                    response.Status = false;
+                    response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    return response;
+                }
+
                 response.Data = usuario;
                 response.Status = true;
                 return response;
@@ -139,7 +146,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                _logger.LogError(ex, "Erro ao buscar usuário");
+                response.Message = "Ocorreu um erro ao tentar buscar o usuário.";
                 response.Status = false;
                 return response;
             }
@@ -183,7 +191,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             }
             catch (Exception ex)
             {
-                response.Message = ex.Message;
+                _logger.LogError(ex, "Erro ao deletar usuário");
+                response.Message = "Ocorreu um erro ao tentar deletar o usuário.";
                 response.Status = false;
                 return response;
             }
@@ -219,7 +228,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Verifique os campos informados.";
-                    response.Erros = new() { ["SenhaAtual"] = "A senha atual é obrigatória para alterar a senha." };
+                    response.Erros = new() { ["SenhaAtual"] =  new List<string>{ "A senha atual é obrigatória para alterar a senha." } };
                     return response;
                 }
 
@@ -231,6 +240,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     result = await _userManager.ChangePasswordAsync(usuario, editarDadosUsuarioDto.SenhaAtual, editarDadosUsuarioDto.NovaSenha);
                 }
 
+                
                 if (!result.Succeeded)
                 {
                     await transaction.RollbackAsync();
@@ -238,7 +248,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     response.Message = "Verifique os campos informados.";
                     response.Erros = result.Errors
                         .GroupBy(e => MensagemDeErro(e.Code, "NovaSenha"))
-                        .ToDictionary(g => g.Key, g => g.First().Description);
+                        .ToDictionary(g => g.Key, g => g.Select(x => x.Description).ToList());
                     return response;
 
                 }
@@ -262,7 +272,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             "DuplicateEmail" or "InvalidEmail" => "Email",
             "DuplicateUserName" => "Username",
             "PasswordMismatch" => "SenhaAtual",
-            _ when code.StartsWith("Password") => "Senha",
+            _ when code.StartsWith("Password") => campoSenha,
             _ => "Geral"
         };
     }

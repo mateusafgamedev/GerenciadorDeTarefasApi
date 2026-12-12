@@ -15,7 +15,7 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         public string? ConfirmarEmail { get; set; }
 
         public string? SenhaAtual { get; set; }
-        public string? NovaSenha { get; set; } = string.Empty;
+        public string? NovaSenha { get; set; }
         [Compare(nameof(NovaSenha), ErrorMessage = "As senhas não correspondem.")]
         public string? ConfirmarNovaSenha { get; set; }
 

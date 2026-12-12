@@ -1,4 +1,4 @@
-﻿namespace GerenciadorDeTarefasAPI.Entity.Enum
+﻿namespace GerenciadorDeTarefasAPI.Entity
 {
     [Flags]
     public enum DiasDaSemanaEnum

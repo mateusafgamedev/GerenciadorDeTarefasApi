@@ -1,6 +1,5 @@
 ﻿using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Services.Usuario;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorDeTarefasAPI.Controllers
@@ -47,10 +46,10 @@ namespace GerenciadorDeTarefasAPI.Controllers
             return Ok(result);
         }
 
-        [HttpPut("EditarDadosUsuario/{usuarioId}")]
-        public async Task<IActionResult> EditarDadosUsuario(string usuarioId, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto)
+        [HttpPut("EditarDadosUsuario/{username}")]
+        public async Task<IActionResult> EditarDadosUsuario(string username, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto)
         {
-            var result = await _usuarioService.EditarDadosUsuario(usuarioId, editarDadosUsuarioDto);
+            var result = await _usuarioService.EditarDadosUsuario(username, editarDadosUsuarioDto);
             if (!result.Status) return BadRequest(result);
             return Ok(result);
         }

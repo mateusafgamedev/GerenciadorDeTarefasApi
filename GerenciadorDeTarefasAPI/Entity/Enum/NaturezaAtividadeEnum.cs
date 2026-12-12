@@ -1,4 +1,4 @@
-﻿namespace GerenciadorDeTarefasAPI.Entity.Enum
+﻿namespace GerenciadorDeTarefasAPI.Entity
 {
     public enum NaturezaAtividadeEnum
     {
