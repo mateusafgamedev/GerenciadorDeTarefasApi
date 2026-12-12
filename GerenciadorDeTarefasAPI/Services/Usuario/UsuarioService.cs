@@ -234,9 +234,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     usuario.PeriodoDeAtividadeInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.Value;
                     usuario.PeriodoDeAtividadeFim = editarDadosUsuarioDto.PeriodoDeAtividadeFim.Value;
-                } 
 
-                if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue || editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
+                } else if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue || editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
                 {
                     response.Status = false;
                     response.Message = "Ambos os campos do período de atividade devem ser preenchidos.";
