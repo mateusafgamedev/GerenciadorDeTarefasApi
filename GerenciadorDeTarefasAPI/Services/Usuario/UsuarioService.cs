@@ -167,11 +167,14 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     return response;
                 }
 
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
                 var roleUsuario = await _userManager.GetRolesAsync(usuario);
                 var roleResult = await _userManager.RemoveFromRolesAsync(usuario, roleUsuario);
 
                 if (!roleResult.Succeeded)
                 {
+                    await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível remover o usuário das roles.";
                     return response;
@@ -180,10 +183,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 var result = await _userManager.DeleteAsync(usuario);
                 if (!result.Succeeded)
                 {
+                    await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível deletar o usuário.";
                     return response;
                 }
+
+                await transaction.CommitAsync();
 
                 response.Status = true;
                 response.Message = "Usuário deletado com sucesso.";
