@@ -4,7 +4,6 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 {
     public class EditarDadosUsuarioDto
     {
-        
         public string? Nome { get; set; }
         public string? Sobrenome { get; set; } 
         public string? Username { get; set; }
@@ -23,5 +22,15 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         public int? Idade { get; set; }
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
+
+        public bool TemAlteracao() => 
+            new[] { Nome, Sobrenome, Username, Email, NovaSenha }
+            .Any(v => !string.IsNullOrWhiteSpace(v))
+            || Idade.HasValue
+            || PeriodoDeAtividadeInicio.HasValue
+            || PeriodoDeAtividadeFim.HasValue;
     }
+
+    
+        
 }

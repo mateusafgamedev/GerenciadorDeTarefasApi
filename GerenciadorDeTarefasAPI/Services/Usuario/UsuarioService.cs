@@ -34,6 +34,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     PeriodoDeAtividadeFim = usuarioDto.PeriodoDeAtividadeFim
                 };
 
+                if (usuario.PeriodoDeAtividadeInicio.HasValue != usuario.PeriodoDeAtividadeFim.HasValue)
+                {
+                    response.Status = false;
+                    response.Message = "Ambos os campos do período de atividade devem ser preenchidos.";
+                    return response;
+                }
+
                 var result = await _userManager.CreateAsync(usuario, usuarioDto.Senha);
 
                 if (!result.Succeeded)
@@ -217,17 +224,30 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     return response;
                 }
 
-               
-
-                if(!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Nome)) usuario.Nome = editarDadosUsuarioDto.Nome;
+                if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Nome)) usuario.Nome = editarDadosUsuarioDto.Nome;
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Sobrenome)) usuario.Sobrenome = editarDadosUsuarioDto.Sobrenome;
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Username)) usuario.UserName = editarDadosUsuarioDto.Username;
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Email)) usuario.Email = editarDadosUsuarioDto.Email;
                 if (editarDadosUsuarioDto.Idade.HasValue) usuario.Idade = editarDadosUsuarioDto.Idade.Value;
+
                 if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue && editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
                 {
                     usuario.PeriodoDeAtividadeInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.Value;
                     usuario.PeriodoDeAtividadeFim = editarDadosUsuarioDto.PeriodoDeAtividadeFim.Value;
+                } 
+
+                if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue || editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
+                {
+                    response.Status = false;
+                    response.Message = "Ambos os campos do período de atividade devem ser preenchidos.";
+                    return response;
+                }
+
+                if (!editarDadosUsuarioDto.TemAlteracao())
+                {
+                    response.Status = false;
+                    response.Message = "Nenhuma alteração foi feita. Preencha o(s) campo(s) que deseja atualizar.";
+                    return response;
                 }
 
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.NovaSenha) && string.IsNullOrWhiteSpace(editarDadosUsuarioDto.SenhaAtual))
@@ -246,7 +266,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     result = await _userManager.ChangePasswordAsync(usuario, editarDadosUsuarioDto.SenhaAtual, editarDadosUsuarioDto.NovaSenha);
                 }
 
-                
                 if (!result.Succeeded)
                 {
                     await transaction.RollbackAsync();
