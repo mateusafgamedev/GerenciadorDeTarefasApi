@@ -31,6 +31,10 @@ namespace GerenciadorDeTarefasAPI.Data
                 return;
 
             var userManager = serviceProvider.GetRequiredService<UserManager<UsuarioEntity>>();
+
+            var context = serviceProvider.GetRequiredService<AppDbContext>();
+            await using var transaction = await context.Database.BeginTransactionAsync();
+
             if (await userManager.FindByNameAsync(Username) != null)
                 return;
 
@@ -44,14 +48,20 @@ namespace GerenciadorDeTarefasAPI.Data
             };
 
             var result = await userManager.CreateAsync(adminUser, Senha);
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                await userManager.AddToRoleAsync(adminUser, Roles.Admin);
+                await transaction.RollbackAsync();
+                return;
             }
+
+            var rolesResult = await userManager.AddToRoleAsync(adminUser, Roles.Admin);
+            if (!rolesResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                return;
+            }
+
+            await transaction.CommitAsync();
         }
-
-       
     }
-
-
 }
