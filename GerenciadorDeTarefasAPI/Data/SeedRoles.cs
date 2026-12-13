@@ -23,7 +23,6 @@ namespace GerenciadorDeTarefasAPI.Data
             var Senha = config["Admin:Senha"];
             var Nome = config["Admin:Nome"];
             var Sobrenome = config["Admin:Sobrenome"];
-            int.TryParse(config["Admin:Idade"] ?? "0", out var idade);
 
             if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Email) 
                 || string.IsNullOrWhiteSpace(Senha) || string.IsNullOrWhiteSpace(Nome) 
@@ -43,8 +42,7 @@ namespace GerenciadorDeTarefasAPI.Data
                 UserName = Username,
                 Email = Email,
                 Nome = Nome,
-                Sobrenome = Sobrenome,
-                Idade = idade
+                Sobrenome = Sobrenome
             };
 
             var result = await userManager.CreateAsync(adminUser, Senha);

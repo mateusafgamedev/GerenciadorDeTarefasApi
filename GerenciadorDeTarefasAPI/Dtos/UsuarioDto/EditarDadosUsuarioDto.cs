@@ -17,16 +17,12 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         public string? NovaSenha { get; set; }
         [Compare(nameof(NovaSenha), ErrorMessage = "As senhas não correspondem.")]
         public string? ConfirmarNovaSenha { get; set; }
-
-        [Range(1, 100, ErrorMessage = "Informe uma idade válida.")]
-        public int? Idade { get; set; }
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
 
         public bool TemAlteracao() => 
             new[] { Nome, Sobrenome, Username, Email, NovaSenha }
             .Any(v => !string.IsNullOrWhiteSpace(v))
-            || Idade.HasValue
             || PeriodoDeAtividadeInicio.HasValue
             || PeriodoDeAtividadeFim.HasValue;
     }

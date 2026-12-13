@@ -27,7 +27,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     Nome = usuarioDto.Nome,
                     Sobrenome = usuarioDto.Sobrenome,
-                    Idade = usuarioDto.Idade,
                     Email = usuarioDto.Email,
                     UserName = usuarioDto.Username,
                     PeriodoDeAtividadeInicio = usuarioDto.PeriodoDeAtividadeInicio,
@@ -61,7 +60,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 if (!rolesResult.Succeeded)
                 {
                     await transaction.RollbackAsync();
-                    await _userManager.DeleteAsync(usuario); 
                     response.Status = false;
                     response.Message = "Não foi possível concluir cadastro do usuario";
                     return response;
@@ -100,7 +98,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                             Nome = u.Nome,
                             Sobrenome = u.Sobrenome,
                             Role = r.Name,
-                            Idade = u.Idade,
                             PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
                             PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
                             UserName = u.UserName,
@@ -137,7 +134,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                         Nome = u.Nome,
                         Sobrenome = u.Sobrenome,
                         Role = r.Name,
-                        Idade = u.Idade,
                         PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
                         PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
                         UserName = u.UserName,
@@ -234,7 +230,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Sobrenome)) usuario.Sobrenome = editarDadosUsuarioDto.Sobrenome;
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Username)) usuario.UserName = editarDadosUsuarioDto.Username;
                 if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Email)) usuario.Email = editarDadosUsuarioDto.Email;
-                if (editarDadosUsuarioDto.Idade.HasValue) usuario.Idade = editarDadosUsuarioDto.Idade.Value;
 
                 if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue && editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
                 {

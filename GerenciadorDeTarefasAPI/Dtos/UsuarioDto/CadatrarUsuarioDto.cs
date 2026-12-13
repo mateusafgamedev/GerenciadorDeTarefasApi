@@ -26,10 +26,6 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         [Required(ErrorMessage = "A Confirmação da Senha é obrigatória"), 
             Compare(nameof(Senha), ErrorMessage = "As senhas não correspondem.")]
         public string ConfirmarSenha { get; set; } = string.Empty;
-
-        [Range(1, 100, ErrorMessage = "A Idade é obrigatória")]
-        public int Idade { get; set; } 
-
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
     }

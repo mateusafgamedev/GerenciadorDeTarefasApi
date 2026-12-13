@@ -17,7 +17,7 @@ namespace GerenciadorDeTarefasAPI.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -35,8 +35,8 @@ namespace GerenciadorDeTarefasAPI.Migrations
                     b.Property<DateTime?>("DataDeConclusao")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DataDeCriacao")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("DataDeCriacao")
+                        .HasColumnType("date");
 
                     b.Property<DateTime?>("DataDeInicio")
                         .HasColumnType("datetime2");
@@ -93,8 +93,8 @@ namespace GerenciadorDeTarefasAPI.Migrations
                     b.Property<bool>("ContaAtiva")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime>("DataDeCadastro")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("DataDeCadastro")
+                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -102,9 +102,6 @@ namespace GerenciadorDeTarefasAPI.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
-
-                    b.Property<int>("Idade")
-                        .HasColumnType("int");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");

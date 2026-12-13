@@ -10,7 +10,10 @@ namespace GerenciadorDeTarefasAPI.Entity
         public string Descricao { get; set; } = string.Empty;
         public string? Detalhes { get; set; }
         public SituacaoAtividadeEnum SituacaoAtividade { get; set; } = SituacaoAtividadeEnum.NaoIniciada;
-        public DateTime DataDeCriacao { get; set; } = DateTime.Now;
+        public DateOnly DataDeCriacao { get; set; } = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")));
         public DateTime? DataDeConclusao { get; set; }
         public DateTime? DataDeInicio { get; set; }
         public TimeOnly? HorarioDeInicio { get; set; }

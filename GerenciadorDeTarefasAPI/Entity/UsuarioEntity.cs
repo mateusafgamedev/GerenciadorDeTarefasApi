@@ -6,11 +6,13 @@ namespace GerenciadorDeTarefasAPI.Entity
     {
         public string Nome { get; set; } = string.Empty;
         public string Sobrenome { get; set; } = string.Empty;
-        public int Idade { get; set; }
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
         public bool ContaAtiva { get; set; } = true;
-        public DateTime DataDeCadastro { get; set; } = DateTime.Now;
+        public DateOnly DataDeCadastro { get; set; } = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")));
         public List<AtividadeEntity> Atividades { get; set; } = new();
 
     }
