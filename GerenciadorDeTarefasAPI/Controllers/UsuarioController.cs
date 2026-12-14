@@ -5,8 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GerenciadorDeTarefasAPI.Controllers
 {
-    [Route("api/[controller]")]
+    
     [ApiController]
+    [Route("api/Usuarios")]
     public class UsuarioController : ControllerBase
     {
         private readonly IUsuarioService _usuarioService;
@@ -15,7 +16,7 @@ namespace GerenciadorDeTarefasAPI.Controllers
             _usuarioService = usuarioService;
         }
 
-        [HttpPost("Cadastrar")]
+        [HttpPost]
         public async Task<IActionResult> CadastrarUsuario([FromBody] CadatrarUsuarioDto usuarioDto)
         {
             var result = await _usuarioService.CadastrarUsuario(usuarioDto);
@@ -23,28 +24,28 @@ namespace GerenciadorDeTarefasAPI.Controllers
             return StatusCode(StatusCodes.Status201Created, result);
         }
 
-        [HttpGet("ListarUsuarios")]
+        [HttpGet]
         public async Task<IActionResult> ListarUsuarios()
         {
             var result = await _usuarioService.ListarUsuarios();
             return Responder(result);
         }
 
-        [HttpGet("BuscarUsuarioPorUsername/{username}")]
+        [HttpGet("{username}")]
         public async Task<IActionResult> BuscarUsuarioPorUsername(string username)
         {
             var result = await _usuarioService.BuscarUsuarioPorUsername(username);
             return Responder(result);
         }
 
-        [HttpDelete("DeletarUsuario/{username}")]
+        [HttpDelete("{username}")]
         public async Task<IActionResult> DeletarUsuario(string username)
         {
             var result = await _usuarioService.DeletarUsuario(username);
             return Responder(result);
         }
 
-        [HttpPut("EditarDadosUsuario/{username}")]
+        [HttpPut("{username}")]
         public async Task<IActionResult> EditarDadosUsuario(string username, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto)
         {
             var result = await _usuarioService.EditarDadosUsuario(username, editarDadosUsuarioDto);
