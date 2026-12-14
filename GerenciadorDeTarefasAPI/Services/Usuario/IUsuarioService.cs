@@ -7,14 +7,14 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
     public interface IUsuarioService
     {
 
-        Task<ApiResponse<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
+        Task<Resultado> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
 
-        Task<ApiResponse<List<ListarUsuariosDto>>> ListarUsuarios();
+        Task<Resultado<List<ListarUsuariosDto>>> ListarUsuarios();
 
-        Task<ApiResponse<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
+        Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
 
         Task<Resultado> DeletarUsuario(string username);
 
-        Task<ApiResponse<string>> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
+        Task<Resultado> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
     }
 }

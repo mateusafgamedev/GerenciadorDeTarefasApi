@@ -17,38 +17,25 @@ namespace GerenciadorDeTarefasAPI.Controllers
             _usuarioService = usuarioService;
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> CadastrarUsuario([FromBody] CadatrarUsuarioDto usuarioDto)
-        //{
-        //    var result = await _usuarioService.CadastrarUsuario(usuarioDto);
-        //    if(!result.Status) return StatusCode(result.CodigoHttp, result);
-        //    return StatusCode(StatusCodes.Status201Created, result);
-        //}
+        [HttpPost]
+        public async Task<IActionResult> CadastrarUsuario([FromBody] CadatrarUsuarioDto usuarioDto)
+            => Responder(await _usuarioService.CadastrarUsuario(usuarioDto), StatusCodes.Status201Created);
 
-        //[HttpGet]
-        //public async Task<IActionResult> ListarUsuarios()
-        //{
-        //    var result = await _usuarioService.ListarUsuarios();
-        //    return Responder(result);
-        //}
+        [HttpGet]
+        public async Task<IActionResult> ListarUsuarios()
+            => Responder(await _usuarioService.ListarUsuarios());
 
-        //[HttpGet("{username}")]
-        //public async Task<IActionResult> BuscarUsuarioPorUsername(string username)
-        //{
-        //    var result = await _usuarioService.BuscarUsuarioPorUsername(username);
-        //    return Responder(result);
-        //}
+        [HttpGet("{username}")]
+        public async Task<IActionResult> BuscarUsuarioPorUsername(string username) 
+            => Responder(await _usuarioService.BuscarUsuarioPorUsername(username));
 
         [HttpDelete("{username}")]
-        public async Task<IActionResult> DeletarUsuario(string username) => 
-            Responder(await _usuarioService.DeletarUsuario(username), StatusCodes.Status204NoContent);
+        public async Task<IActionResult> DeletarUsuario(string username) 
+            => Responder(await _usuarioService.DeletarUsuario(username), StatusCodes.Status200OK);
 
-        //[HttpPut("{username}")]
-        //public async Task<IActionResult> EditarDadosUsuario(string username, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto)
-        //{
-        //    //var result = await _usuarioService.EditarDadosUsuario(username, editarDadosUsuarioDto);
-        //    //return Responder(result);
-        //}
+        [HttpPut("{username}")]
+        public async Task<IActionResult> EditarDadosUsuario(string username, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto) 
+            => Responder(await _usuarioService.EditarDadosUsuario(username, editarDadosUsuarioDto));
 
         private IActionResult Responder(Resultado r, int statusSucesso = StatusCodes.Status200OK)
         {
@@ -62,18 +49,24 @@ namespace GerenciadorDeTarefasAPI.Controllers
             return StatusCode(r.Sucesso ? statusSucesso : CodigoHttp(r.Tipo), response);
         }
 
+        private IActionResult Responder<T>(Resultado<T> r, int statusSucesso = StatusCodes.Status200OK)
+        {
+            var response = new ApiResponse<T>
+            {
+                Status = r.Sucesso,
+                Message = r.Mensagem,
+                Erros = r.Erros,
+                Data = r.Valor
+            };
+            return StatusCode(r.Sucesso ? statusSucesso : CodigoHttp(r.Tipo), response);
+        }
+
         private static int CodigoHttp(TipoDeErro? tipo) => tipo switch
         {
             TipoDeErro.NaoEncontrado => StatusCodes.Status404NotFound,
             TipoDeErro.Validacao => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
         };
-        private IActionResult TraduzirErro(Resultado r) => r.Tipo switch
-        {
-            TipoDeErro.NaoEncontrado => NotFound(new ProblemDetails { Title = r.Mensagem, Status = 404 }),
-            TipoDeErro.Validacao => ValidationProblem(new ValidationProblemDetails(
-                r.Erros.ToDictionary(e => e.Key, e => e.Value.ToArray()))),
-            _ => Problem(r.Mensagem)
-        };
+ 
     }
 }
