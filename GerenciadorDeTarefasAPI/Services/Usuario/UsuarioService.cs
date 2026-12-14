@@ -62,6 +62,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível concluir cadastro do usuario";
+                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
                     return response;
                 }
 
@@ -77,6 +78,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao cadastrar usuário");
                 response.Message = "Ocorreu um erro ao tentar cadastrar o usuário.";
                 response.Status = false;
+                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
@@ -114,6 +116,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao listar usuários");
                 response.Message = "Ocorreu um erro ao tentar listar os usuários.";
                 response.Status = false;
+                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
@@ -145,6 +148,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    response.CodigoHttp = StatusCodes.Status404NotFound;
                     return response;
                 }
 
@@ -158,6 +162,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao buscar usuário");
                 response.Message = "Ocorreu um erro ao tentar buscar o usuário.";
                 response.Status = false;
+                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
@@ -173,6 +178,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    response.CodigoHttp = StatusCodes.Status404NotFound;
                     return response;
                 }
 
@@ -186,6 +192,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível remover o usuário das roles.";
+                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
                     return response;
                 }
 
@@ -195,6 +202,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível deletar o usuário.";
+                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
                     return response;
                 }
 
@@ -209,6 +217,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao deletar usuário");
                 response.Message = "Ocorreu um erro ao tentar deletar o usuário.";
                 response.Status = false;
+                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
@@ -223,6 +232,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
+                    response.CodigoHttp = StatusCodes.Status404NotFound;
                     return response;
                 }
 
@@ -288,6 +298,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Ocorreu um erro ao editar os dados do usuário.");
                 response.Message = "Ocorreu um erro ao editar os dados do usuário.";
                 response.Status = false;
+                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }

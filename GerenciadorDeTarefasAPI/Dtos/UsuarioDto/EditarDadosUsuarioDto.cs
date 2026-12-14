@@ -8,7 +8,7 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         public string? Sobrenome { get; set; } 
         public string? Username { get; set; }
 
-        [EmailAddress(ErrorMessage = "O e-mail informado não é válido.")]
+        [EmailAddress(ErrorMessage = "Formato de E-mail inválido")]
         public string? Email { get; set; } 
         [Compare(nameof(Email), ErrorMessage = "Os e-mails não correspondem.")]
         public string? ConfirmarEmail { get; set; }

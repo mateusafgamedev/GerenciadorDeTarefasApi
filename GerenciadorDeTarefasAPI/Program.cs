@@ -21,16 +21,19 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            var erros = context.ModelState
-            .Where(e => e.Value?.Errors.Count > 0)
-            .ToDictionary(e => e.Key, e => e.Value!.Errors.Select(err => err.ErrorMessage).ToArray());
-
-            return new BadRequestObjectResult(new
+            var response = new ResponseEntity<object>
             {
-                status = false,
-                message = "Verifique os campos informados.",
-                errors = erros
-            });
+                Status = false,
+                Message = "Verifique os campos informados.",
+                Erros = context.ModelState
+                .Where(e => e.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    e => e.Key,
+                    e => e.Value!.Errors.Select(err => err.ErrorMessage).Take(1).ToList())
+            };
+
+            return new BadRequestObjectResult(response);
+            
         };
     });
 

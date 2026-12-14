@@ -13,7 +13,7 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         [Required(ErrorMessage = "O Nome de Usuário é obrigatório")]
         public string Username { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "O E-mail é obrigatório"), EmailAddress]
+        [Required(ErrorMessage = "O E-mail é obrigatório"), EmailAddress(ErrorMessage = "Formato de E-mail inválido")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "A Confirmação do E-mail é obrigatória"), 
