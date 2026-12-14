@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
-namespace GerenciadorDeTarefasAPI.Errors
+namespace GerenciadorDeTarefasAPI.Common
 {
     public class IdentityErrorDescriberPtBr : IdentityErrorDescriber
     {

@@ -1,6 +1,8 @@
+using GerenciadorDeTarefasAPI.Common;
 using GerenciadorDeTarefasAPI.Data;
+using GerenciadorDeTarefasAPI.Dtos.Respostas;
 using GerenciadorDeTarefasAPI.Entity;
-using GerenciadorDeTarefasAPI.Errors;
+using GerenciadorDeTarefasAPI.Middleware;
 using GerenciadorDeTarefasAPI.Services.Usuario;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +23,7 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            var response = new ResponseEntity<object>
+            var response = new ApiResponse<object>
             {
                 Status = false,
                 Message = "Verifique os campos informados.",
@@ -80,8 +82,9 @@ builder.Services
         };
     });
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-    
 
 var app = builder.Build();
 
@@ -91,6 +94,8 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
     app.MapOpenApi();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

@@ -1,4 +1,6 @@
-﻿using GerenciadorDeTarefasAPI.Data;
+﻿using GerenciadorDeTarefasAPI.Common;
+using GerenciadorDeTarefasAPI.Data;
+using GerenciadorDeTarefasAPI.Dtos.Respostas;
 using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
@@ -18,9 +20,9 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             _context = context;
             _logger = logger;
         }
-        public async Task<ResponseEntity<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto)
+        public async Task<ApiResponse<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto)
         {
-            ResponseEntity<string> response = new ResponseEntity<string>();
+            ApiResponse<string> response = new ApiResponse<string>();
             try
             {
                 var usuario = new UsuarioEntity
@@ -62,7 +64,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     await transaction.RollbackAsync();
                     response.Status = false;
                     response.Message = "Não foi possível concluir cadastro do usuario";
-                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
                     return response;
                 }
 
@@ -78,14 +79,13 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao cadastrar usuário");
                 response.Message = "Ocorreu um erro ao tentar cadastrar o usuário.";
                 response.Status = false;
-                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
 
-        public async Task<ResponseEntity<List<ListarUsuariosDto>>> ListarUsuarios()
+        public async Task<ApiResponse<List<ListarUsuariosDto>>> ListarUsuarios()
         {
-            ResponseEntity<List<ListarUsuariosDto>> response = new ResponseEntity<List<ListarUsuariosDto>>();
+            ApiResponse<List<ListarUsuariosDto>> response = new ApiResponse<List<ListarUsuariosDto>>();
             try
             {
 
@@ -111,19 +111,19 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 response.Status = true;
                 return response;
 
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao listar usuários");
                 response.Message = "Ocorreu um erro ao tentar listar os usuários.";
                 response.Status = false;
-                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
 
-        public async Task<ResponseEntity<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username)
+        public async Task<ApiResponse<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username)
         {
-            ResponseEntity<ListarUsuariosDto> response = new ResponseEntity<ListarUsuariosDto>();
+            ApiResponse<ListarUsuariosDto> response = new ApiResponse<ListarUsuariosDto>();
             try
             {
                 var usuario = await (
@@ -148,7 +148,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
-                    response.CodigoHttp = StatusCodes.Status404NotFound;
                     return response;
                 }
 
@@ -162,69 +161,32 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Erro ao buscar usuário");
                 response.Message = "Ocorreu um erro ao tentar buscar o usuário.";
                 response.Status = false;
-                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }
 
-        public async Task<ResponseEntity<string>> DeletarUsuario(string username)
+        public async Task<Resultado> DeletarUsuario(string username)
         {
-            ResponseEntity<string> response = new ResponseEntity<string>();
-            try
+            var usuario = await _userManager.FindByNameAsync(username);
+
+            if (usuario is null)
             {
-                var usuario = await _userManager.FindByNameAsync(username);
-
-                if (usuario == null)
-                {
-                    response.Status = false;
-                    response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
-                    response.CodigoHttp = StatusCodes.Status404NotFound;
-                    return response;
-                }
-
-                await using var transaction = await _context.Database.BeginTransactionAsync();
-
-                var roleUsuario = await _userManager.GetRolesAsync(usuario);
-                var roleResult = await _userManager.RemoveFromRolesAsync(usuario, roleUsuario);
-
-                if (!roleResult.Succeeded)
-                {
-                    await transaction.RollbackAsync();
-                    response.Status = false;
-                    response.Message = "Não foi possível remover o usuário das roles.";
-                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
-                    return response;
-                }
-
-                var result = await _userManager.DeleteAsync(usuario);
-                if (!result.Succeeded)
-                {
-                    await transaction.RollbackAsync();
-                    response.Status = false;
-                    response.Message = "Não foi possível deletar o usuário.";
-                    response.CodigoHttp = StatusCodes.Status500InternalServerError;
-                    return response;
-                }
-
-                await transaction.CommitAsync();
-
-                response.Status = true;
-                response.Message = "Usuário deletado com sucesso.";
-                return response;
+                return Resultado.Falha(TipoDeErro.NaoEncontrado, "Usuário não encontrado. Verifique o nome de usuário.");
             }
-            catch (Exception ex)
+
+            var result = await _userManager.DeleteAsync(usuario);
+            if (!result.Succeeded)
             {
-                _logger.LogError(ex, "Erro ao deletar usuário");
-                response.Message = "Ocorreu um erro ao tentar deletar o usuário.";
-                response.Status = false;
-                response.CodigoHttp = StatusCodes.Status500InternalServerError;
-                return response;
+
+                return Resultado.Falha(TipoDeErro.Inesperado, "Não foi possível remover o usuário das roles.");
             }
+
+            return Resultado.Ok("Usuário deletado com sucesso.");
         }
 
-        public async Task<ResponseEntity<string>> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto)
+        public async Task<ApiResponse<string>> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto)
         {
-            ResponseEntity<string> response = new ResponseEntity<string>();
+            ApiResponse<string> response = new ApiResponse<string>();
             try
             {
                 var usuario = await _userManager.FindByNameAsync(username);
@@ -232,7 +194,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Usuário não encontrado. Verifique o nome de usuário.";
-                    response.CodigoHttp = StatusCodes.Status404NotFound;
                     return response;
                 }
 
@@ -246,7 +207,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                     usuario.PeriodoDeAtividadeInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.Value;
                     usuario.PeriodoDeAtividadeFim = editarDadosUsuarioDto.PeriodoDeAtividadeFim.Value;
 
-                } else if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue || editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
+                }
+                else if (editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue || editarDadosUsuarioDto.PeriodoDeAtividadeFim.HasValue)
                 {
                     response.Status = false;
                     response.Message = "Ambos os campos do período de atividade devem ser preenchidos.";
@@ -264,7 +226,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 {
                     response.Status = false;
                     response.Message = "Verifique os campos informados.";
-                    response.Erros = new() { ["SenhaAtual"] =  new List<string>{ "A senha atual é obrigatória para alterar a senha." } };
+                    response.Erros = new() { ["SenhaAtual"] = new List<string> { "A senha atual é obrigatória para alterar a senha." } };
                     return response;
                 }
 
@@ -298,7 +260,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 _logger.LogError(ex, "Ocorreu um erro ao editar os dados do usuário.");
                 response.Message = "Ocorreu um erro ao editar os dados do usuário.";
                 response.Status = false;
-                response.CodigoHttp = StatusCodes.Status500InternalServerError;
                 return response;
             }
         }

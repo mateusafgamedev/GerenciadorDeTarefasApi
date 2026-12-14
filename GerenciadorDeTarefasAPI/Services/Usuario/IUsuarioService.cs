@@ -1,19 +1,20 @@
-﻿using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
-using GerenciadorDeTarefasAPI.Entity;
+﻿using GerenciadorDeTarefasAPI.Common;
+using GerenciadorDeTarefasAPI.Dtos.Respostas;
+using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 
 namespace GerenciadorDeTarefasAPI.Services.Usuario
 {
     public interface IUsuarioService
     {
 
-        Task<ResponseEntity<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
+        Task<ApiResponse<string>> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
 
-        Task<ResponseEntity<List<ListarUsuariosDto>>> ListarUsuarios();
+        Task<ApiResponse<List<ListarUsuariosDto>>> ListarUsuarios();
 
-        Task<ResponseEntity<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
+        Task<ApiResponse<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
 
-        Task<ResponseEntity<string>> DeletarUsuario(string username);
+        Task<Resultado> DeletarUsuario(string username);
 
-        Task<ResponseEntity<string>> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
+        Task<ApiResponse<string>> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
     }
 }
