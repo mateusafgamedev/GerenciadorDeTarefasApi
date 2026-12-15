@@ -2,7 +2,7 @@
 
 namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 {
-    public class CadatrarUsuarioDto
+    public class CadastrarUsuarioDto
     {
         [Required(ErrorMessage = "O Nome é obrigatório"), MaxLength(100, ErrorMessage = "O Nome não pode exceder 100 caracteres")]
         public string Nome { get; set; } = string.Empty;
@@ -13,7 +13,8 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         [Required(ErrorMessage = "O Nome de Usuário é obrigatório")]
         public string Username { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "O E-mail é obrigatório"), EmailAddress(ErrorMessage = "Formato de E-mail inválido")]
+        [Required(ErrorMessage = "O E-mail é obrigatório"), 
+            RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]{3,}$", ErrorMessage = "Formato de E-mail inválido")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "A Confirmação do E-mail é obrigatória"), 

@@ -1,6 +1,5 @@
 ﻿using GerenciadorDeTarefasAPI.Common;
 using GerenciadorDeTarefasAPI.Data;
-using GerenciadorDeTarefasAPI.Dtos.Respostas;
 using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 using GerenciadorDeTarefasAPI.Entity;
 using Microsoft.AspNetCore.Identity;
@@ -14,13 +13,16 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
         private readonly AppDbContext _context;
         private readonly ILogger<UsuarioService> _logger;
 
+        public const string UsuarioNaoEncontrado = "Usuário não encontrado. Verifique o nome de usuário.";
+        public const string PeriodosNaoPreenchidos = "Ambos os campos do período de atividade devem ser preenchidos.";
+
         public UsuarioService(UserManager<UsuarioEntity> userManager, AppDbContext context, ILogger<UsuarioService> logger)
         {
             _userManager = userManager;
             _context = context;
             _logger = logger;
         }
-        public async Task<Resultado> CadastrarUsuario(CadatrarUsuarioDto usuarioDto)
+        public async Task<Resultado> CadastrarUsuario(CadastrarUsuarioDto usuarioDto)
         {
 
             var usuario = new UsuarioEntity
@@ -35,7 +37,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
             if (usuario.PeriodoDeAtividadeInicio.HasValue != usuario.PeriodoDeAtividadeFim.HasValue)
             {
-                return Resultado.Falha(TipoDeErro.Validacao, "Ambos os campos do período de atividade devem ser preenchidos.");
+                return Resultado.Falha(TipoDeErro.Validacao, PeriodosNaoPreenchidos);
             }
 
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -53,6 +55,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             if (!rolesResult.Succeeded)
             {
                 await transaction.RollbackAsync();
+                _logger.LogError("Falha ao adicionar o usuário {Username} aos papéis. Erros do Identity: {Erros}",
+                    usuario.UserName, FormatarErros(rolesResult));
                 return Resultado.Falha(TipoDeErro.Inesperado, "Não foi possível concluir o cadastro do usuário.");
             }
 
@@ -64,50 +68,18 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
         public async Task<Resultado<List<ListarUsuariosDto>>> ListarUsuarios()
         {
-            var usuarios = await (
-                    from u in _context.Users
-                    join ur in _context.UserRoles on u.Id equals ur.UserId
-                    join r in _context.Roles on ur.RoleId equals r.Id
-                    orderby u.UserName
-                    select new ListarUsuariosDto
-                    {
-                        Id = u.Id,
-                        Nome = u.Nome,
-                        Sobrenome = u.Sobrenome,
-                        UserName = u.UserName,
-                        Email = u.Email,
-                        Role = r.Name,
-                        PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
-                        PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
-                        DataDeCadastro = u.DataDeCadastro
-                    }).ToListAsync();
+            var usuarios = await ConsultarUsuario().OrderBy(u => u.UserName).ToListAsync();
 
             return Resultado<List<ListarUsuariosDto>>.Ok(usuarios);
         }
 
         public async Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username)
         {
-            var usuario = await (
-                from u in _context.Users
-                join ur in _context.UserRoles on u.Id equals ur.UserId
-                join r in _context.Roles on ur.RoleId equals r.Id
-                where u.UserName == username
-                select new ListarUsuariosDto
-                {
-                    Id = u.Id,
-                    Nome = u.Nome,
-                    Sobrenome = u.Sobrenome,
-                    UserName = u.UserName,
-                    Email = u.Email,
-                    Role = r.Name,
-                    PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
-                    PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
-                    DataDeCadastro = u.DataDeCadastro
-                }).FirstOrDefaultAsync();
+            var usuario = await ConsultarUsuario().Where(u => u.UserName == username).FirstOrDefaultAsync();
 
             if (usuario is null)
             {
-                return Resultado<ListarUsuariosDto>.Falha(TipoDeErro.NaoEncontrado, "Usuário não encontrado. Verifique o nome de usuário.");
+                return Resultado<ListarUsuariosDto>.Falha(TipoDeErro.NaoEncontrado, UsuarioNaoEncontrado);
             }
 
             return Resultado<ListarUsuariosDto>.Ok(usuario);
@@ -119,12 +91,14 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
             if (usuario is null)
             {
-                return Resultado.Falha(TipoDeErro.NaoEncontrado, "Usuário não encontrado. Verifique o nome de usuário.");
+                return Resultado.Falha(TipoDeErro.NaoEncontrado, UsuarioNaoEncontrado);
             }
 
             var result = await _userManager.DeleteAsync(usuario);
             if (!result.Succeeded)
             {
+                _logger.LogError("Falha ao deletar o usuário {Username}. Erros do Identity: {Erros}",
+                    username, FormatarErros(result));
                 return Resultado.Falha(TipoDeErro.Inesperado, "Não foi possível remover o usuário.");
             }
 
@@ -136,7 +110,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             var usuario = await _userManager.FindByNameAsync(username);
             if (usuario is null)
             {
-                return Resultado.Falha(TipoDeErro.NaoEncontrado, "Usuário não encontrado. Verifique o nome de usuário.");
+                return Resultado.Falha(TipoDeErro.NaoEncontrado, UsuarioNaoEncontrado);
             }
 
             var temInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.HasValue;
@@ -146,7 +120,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Sobrenome)) usuario.Sobrenome = editarDadosUsuarioDto.Sobrenome;
             if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Username)) usuario.UserName = editarDadosUsuarioDto.Username;
             if (!string.IsNullOrWhiteSpace(editarDadosUsuarioDto.Email)) usuario.Email = editarDadosUsuarioDto.Email;
-
             if (temInicio && temFim)
             {
                 usuario.PeriodoDeAtividadeInicio = editarDadosUsuarioDto.PeriodoDeAtividadeInicio.Value;
@@ -156,7 +129,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
             if (temInicio != temFim)
             {
-                return Resultado.Falha(TipoDeErro.Validacao, "Ambos os campos do período de atividade devem ser preenchidos.");
+                return Resultado.Falha(TipoDeErro.Validacao, PeriodosNaoPreenchidos);
             }
 
             if (!editarDadosUsuarioDto.TemAlteracao())
@@ -188,15 +161,34 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             return Resultado.Ok("Dados do usuário atualizados com sucesso.");
         }
 
+        private IQueryable<ListarUsuariosDto> ConsultarUsuario() =>
+            from u in _context.Users
+            join ur in _context.UserRoles on u.Id equals ur.UserId
+            join r in _context.Roles on ur.RoleId equals r.Id
+            select new ListarUsuariosDto
+            {
+                Id = u.Id,
+                Nome = u.Nome,
+                Sobrenome = u.Sobrenome,
+                UserName = u.UserName,
+                Email = u.Email,
+                Role = r.Name,
+                PeriodoDeAtividadeInicio = u.PeriodoDeAtividadeInicio,
+                PeriodoDeAtividadeFim = u.PeriodoDeAtividadeFim,
+                DataDeCadastro = u.DataDeCadastro
+            };
+
+        private static string FormatarErros(IdentityResult result) =>
+            string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Description}"));
+
         private static Dictionary<string, List<string>> AgruparErros(IdentityResult result, string campoSenha = "Senha") =>
             result.Errors
                 .GroupBy(e => MensagemDeErro(e.Code, campoSenha))
                 .ToDictionary(g => g.Key, g => g.Select(x => x.Description).ToList());
 
-
         private static string MensagemDeErro(string code, string campoSenha = "Senha") => code switch
         {
-            "DuplicateEmail" or "InvalidEmail" => "Email",
+            "DuplicateEmail" => "Email",
             "DuplicateUserName" => "Username",
             "PasswordMismatch" => "SenhaAtual",
             _ when code.StartsWith("Password") => campoSenha,

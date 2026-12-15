@@ -1,5 +1,4 @@
 ﻿using GerenciadorDeTarefasAPI.Common;
-using GerenciadorDeTarefasAPI.Dtos.Respostas;
 using GerenciadorDeTarefasAPI.Dtos.UsuarioDto;
 
 namespace GerenciadorDeTarefasAPI.Services.Usuario
@@ -7,7 +6,7 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
     public interface IUsuarioService
     {
 
-        Task<Resultado> CadastrarUsuario(CadatrarUsuarioDto usuarioDto);
+        Task<Resultado> CadastrarUsuario(CadastrarUsuarioDto usuarioDto);
 
         Task<Resultado<List<ListarUsuariosDto>>> ListarUsuarios();
 
@@ -15,6 +14,6 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
         Task<Resultado> DeletarUsuario(string username);
 
-        Task<Resultado> EditarDadosUsuario(string usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
+        Task<Resultado> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto);
     }
 }

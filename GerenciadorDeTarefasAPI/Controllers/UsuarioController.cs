@@ -18,7 +18,7 @@ namespace GerenciadorDeTarefasAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CadastrarUsuario([FromBody] CadatrarUsuarioDto usuarioDto)
+        public async Task<IActionResult> CadastrarUsuario([FromBody] CadastrarUsuarioDto usuarioDto)
             => Responder(await _usuarioService.CadastrarUsuario(usuarioDto), StatusCodes.Status201Created);
 
         [HttpGet]
