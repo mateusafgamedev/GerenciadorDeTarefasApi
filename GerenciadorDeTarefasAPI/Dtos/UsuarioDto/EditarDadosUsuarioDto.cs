@@ -4,7 +4,9 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 {
     public class EditarDadosUsuarioDto
     {
+        [MaxLength(100, ErrorMessage = "O Nome não pode exceder 100 caracteres")]
         public string? Nome { get; set; }
+        [MaxLength(100, ErrorMessage = "O Sobrenome não pode exceder 100 caracteres")]
         public string? Sobrenome { get; set; } 
         public string? Username { get; set; }
 

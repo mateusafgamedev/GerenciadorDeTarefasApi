@@ -4,10 +4,10 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
 {
     public class CadatrarUsuarioDto
     {
-        [Required(ErrorMessage = "O Nome é obrigatório")]
+        [Required(ErrorMessage = "O Nome é obrigatório"), MaxLength(100, ErrorMessage = "O Nome não pode exceder 100 caracteres")]
         public string Nome { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "O Sobrenome é obrigatório")]
+        [Required(ErrorMessage = "O Sobrenome é obrigatório"), MaxLength(100, ErrorMessage = "O Sobrenome não pode exceder 100 caracteres")]
         public string Sobrenome { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "O Nome de Usuário é obrigatório")]
