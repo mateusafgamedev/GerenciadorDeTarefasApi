@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+﻿using GerenciadorDeTarefasAPI.Common;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GerenciadorDeTarefasAPI.Entity
 {
@@ -10,10 +11,7 @@ namespace GerenciadorDeTarefasAPI.Entity
         public string Descricao { get; set; } = string.Empty;
         public string? Detalhes { get; set; }
         public SituacaoAtividadeEnum SituacaoAtividade { get; set; } = SituacaoAtividadeEnum.NaoIniciada;
-        public DateOnly DataDeCriacao { get; set; } = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.UtcNow,
-                TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")));
+        public DateOnly DataDeCriacao { get; set; } = DataDeHoje.Data;
         public DateTime? DataDeConclusao { get; set; }
         public DateTime? DataDeInicio { get; set; }
         public TimeOnly? HorarioDeInicio { get; set; }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using GerenciadorDeTarefasAPI.Common;
+using Microsoft.AspNetCore.Identity;
 
 namespace GerenciadorDeTarefasAPI.Entity
 {
@@ -9,10 +10,7 @@ namespace GerenciadorDeTarefasAPI.Entity
         public TimeOnly? PeriodoDeAtividadeInicio { get; set; }
         public TimeOnly? PeriodoDeAtividadeFim { get; set; }
         public bool ContaAtiva { get; set; } = true;
-        public DateOnly DataDeCadastro { get; set; } = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.UtcNow,
-                TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")));
+        public DateOnly DataDeCadastro { get; set; } = DataDeHoje.Data;
         public List<AtividadeEntity> Atividades { get; set; } = new();
 
     }
