@@ -1,5 +1,6 @@
 using GerenciadorDeTarefasAPI.Common;
 using GerenciadorDeTarefasAPI.Data;
+using GerenciadorDeTarefasAPI.Data.Seed;
 using GerenciadorDeTarefasAPI.Dtos.Respostas;
 using GerenciadorDeTarefasAPI.Entity;
 using GerenciadorDeTarefasAPI.Middleware;
@@ -86,6 +87,12 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 
+builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
+builder.Services.AddScoped<SeedRoles>();
+builder.Services.AddScoped<AdminSeed>();
+
+
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -107,7 +114,8 @@ app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
-    await SeedRoles.InicializarRolesAsync(scope.ServiceProvider);
+    await scope.ServiceProvider.GetRequiredService<SeedRoles>().InicializarRolesAsync();
+    await scope.ServiceProvider.GetRequiredService<AdminSeed>().CriarAdminAsync();
 }
 
 app.Run();
