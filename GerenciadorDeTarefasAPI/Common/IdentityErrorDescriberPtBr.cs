@@ -6,8 +6,12 @@ namespace GerenciadorDeTarefasAPI.Common
     {
         public override IdentityError DuplicateEmail(string email) => 
             new() { Code = nameof(DuplicateEmail), Description = $"E-mail '{email}' já cadastrado." };
+        public override IdentityError InvalidEmail(string? email) =>
+            new() { Code = nameof(InvalidEmail), Description = $"Formato de email '{email}' inválido" };
         public override IdentityError DuplicateUserName(string userName) =>
             new() { Code = nameof(DuplicateUserName), Description = $"Nome de usuário '{userName}' já cadastrado." };
+        public override IdentityError InvalidUserName(string? userName) =>
+            new() { Code = nameof(InvalidUserName), Description = $"Formato de nome de usuário '{userName}' inválido" };
         public override IdentityError PasswordRequiresLower() => 
             new() { Code = nameof(PasswordRequiresLower), Description = "A senha deve conter pelo menos uma letra minúscula." };
         public override IdentityError PasswordRequiresUpper() =>

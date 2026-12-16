@@ -10,10 +10,10 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
         Task<Resultado<List<ListarUsuariosDto>>> ListarUsuarios();
 
-        Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username);
+        Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorId(Guid usuarioId);
 
-        Task<Resultado> DeletarUsuario(string username);
+        Task<Resultado> DeletarUsuario(Guid usuarioId);
 
-        Task<Resultado> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto);
+        Task<Resultado> EditarDadosUsuario(Guid usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto);
     }
 }

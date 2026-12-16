@@ -25,17 +25,17 @@ namespace GerenciadorDeTarefasAPI.Controllers
         public async Task<IActionResult> ListarUsuarios()
             => Responder(await _usuarioService.ListarUsuarios());
 
-        [HttpGet("{username}")]
-        public async Task<IActionResult> BuscarUsuarioPorUsername(string username) 
-            => Responder(await _usuarioService.BuscarUsuarioPorUsername(username));
+        [HttpGet("{Id}")]
+        public async Task<IActionResult> BuscarUsuarioPorUsername(Guid usuarioId) 
+            => Responder(await _usuarioService.BuscarUsuarioPorId(usuarioId));
 
-        [HttpDelete("{username}")]
-        public async Task<IActionResult> DeletarUsuario(string username) 
-            => Responder(await _usuarioService.DeletarUsuario(username), StatusCodes.Status200OK);
+        [HttpDelete("{usuarioId}")]
+        public async Task<IActionResult> DeletarUsuario(Guid usuarioId) 
+            => Responder(await _usuarioService.DeletarUsuario(usuarioId), StatusCodes.Status200OK);
 
-        [HttpPut("{username}")]
-        public async Task<IActionResult> EditarDadosUsuario(string username, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto) 
-            => Responder(await _usuarioService.EditarDadosUsuario(username, editarDadosUsuarioDto));
+        [HttpPut("{usuarioId}")]
+        public async Task<IActionResult> EditarDadosUsuario(Guid usuarioId, [FromBody] EditarDadosUsuarioDto editarDadosUsuarioDto) 
+            => Responder(await _usuarioService.EditarDadosUsuario(usuarioId, editarDadosUsuarioDto));
 
         private IActionResult Responder(Resultado r, int statusSucesso = StatusCodes.Status200OK)
         {

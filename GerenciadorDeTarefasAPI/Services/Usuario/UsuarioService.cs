@@ -73,9 +73,9 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             return Resultado<List<ListarUsuariosDto>>.Ok(usuarios);
         }
 
-        public async Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorUsername(string username)
+        public async Task<Resultado<ListarUsuariosDto>> BuscarUsuarioPorId(Guid usuarioId)
         {
-            var usuario = await ConsultarUsuario().Where(u => u.UserName == username).FirstOrDefaultAsync();
+            var usuario = await ConsultarUsuario().Where(u => u.Id == usuarioId).FirstOrDefaultAsync();
 
             if (usuario is null)
             {
@@ -85,9 +85,9 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             return Resultado<ListarUsuariosDto>.Ok(usuario);
         }
 
-        public async Task<Resultado> DeletarUsuario(string username)
+        public async Task<Resultado> DeletarUsuario(Guid usuarioId)
         {
-            var usuario = await _userManager.FindByNameAsync(username);
+            var usuario = await _userManager.FindByIdAsync(usuarioId.ToString());
 
             if (usuario is null)
             {
@@ -97,17 +97,16 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
             var result = await _userManager.DeleteAsync(usuario);
             if (!result.Succeeded)
             {
-                _logger.LogError("Falha ao deletar o usuário {Username}. Erros do Identity: {Erros}",
-                    username, FormatarErros(result));
+                _logger.LogError("Falha ao deletar o usuário. Erros do Identity: {Erros}", FormatarErros(result));
                 return Resultado.Falha(TipoDeErro.Inesperado, "Não foi possível remover o usuário.");
             }
 
             return Resultado.Ok("Usuário deletado com sucesso.");
         }
 
-        public async Task<Resultado> EditarDadosUsuario(string username, EditarDadosUsuarioDto editarDadosUsuarioDto)
+        public async Task<Resultado> EditarDadosUsuario(Guid usuarioId, EditarDadosUsuarioDto editarDadosUsuarioDto)
         {
-            var usuario = await _userManager.FindByNameAsync(username);
+            var usuario = await _userManager.FindByIdAsync(usuarioId.ToString());
             if (usuario is null)
             {
                 return Resultado.Falha(TipoDeErro.NaoEncontrado, UsuarioNaoEncontrado);
