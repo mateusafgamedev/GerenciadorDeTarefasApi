@@ -14,7 +14,7 @@ namespace GerenciadorDeTarefasAPI.Dtos.UsuarioDto
         public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "O E-mail é obrigatório"), 
-            RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]{3,}$", ErrorMessage = "Formato de E-mail inválido")]
+            RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", ErrorMessage = "Formato de E-mail inválido")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "A Confirmação do E-mail é obrigatória"), 
