@@ -26,7 +26,7 @@ namespace GerenciadorDeTarefasAPI.Controllers
             => Responder(await _usuarioService.ListarUsuarios());
 
         [HttpGet("{usuarioId}")]
-        public async Task<IActionResult> BuscarUsuarioPorUsername(Guid usuarioId) 
+        public async Task<IActionResult> BuscarUsuarioPorId(Guid usuarioId) 
             => Responder(await _usuarioService.BuscarUsuarioPorId(usuarioId));
 
         [HttpDelete("{usuarioId}")]

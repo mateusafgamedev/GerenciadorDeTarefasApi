@@ -33,20 +33,6 @@ builder.Services.AddControllers(options =>
        
         options.InvalidModelStateResponseFactory = context =>
         {
-            //var response = new ApiResponse<object>
-            //{
-            //    Status = false,
-            //    Message = "Verifique os campos informados.",
-            //    Erros = context.ModelState
-            //    .Where(e => e.Value?.Errors.Count > 0)
-            //    .ToDictionary(
-            //        e => e.Key,
-            //        e => e.Value!.Errors.Select(err => err.ErrorMessage).Take(1).ToList())
-            //};
-
-            //return new BadRequestObjectResult(response);
-
-            // Se o JSON do corpo não pôde ser lido, os outros erros são só consequência disso
             var errosDeJson = context.ModelState
                 .Where(e => e.Key.StartsWith("$.") && e.Value?.Errors.Count > 0)
                 .ToDictionary(

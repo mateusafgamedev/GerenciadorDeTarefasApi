@@ -177,8 +177,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
                 DataDeCadastro = u.DataDeCadastro
             };
 
-        private static string FormatarErros(IdentityResult result) =>
-            string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Description}"));
+        //private static string FormatarErros(IdentityResult result) =>
+        //    string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Description}"));
 
         private static Dictionary<string, List<string>> AgruparErros(IdentityResult result, string campoSenha = "Senha") =>
             result.Errors
@@ -187,8 +187,8 @@ namespace GerenciadorDeTarefasAPI.Services.Usuario
 
         private static string MensagemDeErro(string code, string campoSenha = "Senha") => code switch
         {
-            "DuplicateEmail" => "Email",
-            "DuplicateUserName" => "Username",
+            "DuplicateEmail" or "InvalidEmail" => "Email",
+            "DuplicateUserName" or "InvalidUserName" => "Username",
             "PasswordMismatch" => "SenhaAtual",
             _ when code.StartsWith("Password") => campoSenha,
             _ => "Geral"

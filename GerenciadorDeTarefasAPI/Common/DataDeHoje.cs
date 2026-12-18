@@ -2,7 +2,10 @@
 {
     public static class DataDeHoje
     {
-        public static DateOnly Data => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")));
+        private static readonly TimeZoneInfo Fuso =
+        TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+
+        public static DateOnly Data =>
+            DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Fuso));
     }
 }
